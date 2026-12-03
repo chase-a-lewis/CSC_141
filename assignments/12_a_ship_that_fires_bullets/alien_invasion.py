@@ -17,25 +17,22 @@ class AlienInvasion:
         self.screen = pygame.display.set_mode((1200, 800))
         pygame.display.set_caption("God of War 2D")
 
-        # Load normal player image
+        # Player image
         self.ship_image = Ship(self).image
         self.ship_image = pygame.transform.scale(
             self.ship_image, (200, 175)
         )
 
-        # Load attack image
+        # Attack image
         self.ship_attack_image = ShipAttack(self).image
         self.shooting_image = pygame.transform.scale(
             self.ship_attack_image, (200, 175)
         )
 
-        # Set current player image
         self.current_ship_image = self.ship_image
-
-        # Shooting animation timer
         self.shooting_timer = 0
 
-        # Set player position
+        # Player position
         self.ship = self.ship_image.get_rect()
         self.ship.left = 50
         self.ship.centery = 400
@@ -43,7 +40,7 @@ class AlienInvasion:
         # Movement speed
         self.ship_speed = 5
 
-        # Gravity settings
+        # Gravity
         self.gravity = 0.8
         self.vertical_velocity = 0
 
@@ -54,7 +51,7 @@ class AlienInvasion:
         # Ground position
         self.ground_y = 615
 
-        # Load bullet image
+        # Bullet image
         self.bullet_image = Bullet(self).image
         self.bullet_image = pygame.transform.scale(
             self.bullet_image, (150, 150)
@@ -64,14 +61,17 @@ class AlienInvasion:
         self.bullets = []
         self.bullet_speed = 10
 
-        # Create alien group
+        # Alien settings
+        self.alien_speed = 1.0
+
+        # Alien group
         self.aliens = pygame.sprite.Group()
 
         # Create alien
         alien = Alien(self)
         self.aliens.add(alien)
 
-        # Load background image
+        # Background image
         self.background_image = BackgroundImage(self).image
         self.background_image = pygame.transform.scale(
             self.background_image, (1200, 800)
@@ -86,6 +86,7 @@ class AlienInvasion:
             self.check_events()
             self.update_ship()
             self.update_bullets()
+            self._update_aliens()
             self.update_screen()
 
     def check_events(self):
@@ -98,20 +99,19 @@ class AlienInvasion:
 
             elif event.type == pygame.KEYDOWN:
 
-                # Jump using W or UP arrow
-                if event.key == pygame.K_w or event.key == pygame.K_UP:
+                # Jump
+                if event.key in (pygame.K_w, pygame.K_UP):
 
                     if self.on_ground:
                         self.vertical_velocity = self.jump_strength
                         self.on_ground = False
 
-                # Shoot using SPACE
+                # Shoot
                 elif event.key == pygame.K_SPACE:
                     self.fire_bullet()
 
     def update_ship(self):
 
-        # Check which keys are being held
         keys = pygame.key.get_pressed()
 
         # Move right
@@ -131,33 +131,26 @@ class AlienInvasion:
 
         # Apply gravity
         self.vertical_velocity += self.gravity
-
-        # Move player vertically
         self.ship.y += self.vertical_velocity
 
-        # Check ground collision
+        # Ground collision
         if self.ship.bottom >= self.ground_y:
-
             self.ship.bottom = self.ground_y
             self.vertical_velocity = 0
             self.on_ground = True
-
         else:
             self.on_ground = False
 
     def fire_bullet(self):
 
-        # Create bullet slightly below player center
         bullet = self.bullet_image.get_rect(
             midleft=(self.ship.right, self.ship.centery + 12)
         )
 
         self.bullets.append(bullet)
 
-        # Change player image to attack animation
+        # Attack animation
         self.current_ship_image = self.shooting_image
-
-        # Set attack animation duration
         self.shooting_timer = 10
 
     def update_bullets(self):
@@ -168,36 +161,36 @@ class AlienInvasion:
 
         # Remove bullets outside screen
         for bullet in self.bullets[:]:
-
             if bullet.left > 1200:
                 self.bullets.remove(bullet)
 
-        # Return to normal player image
+        # Attack animation timer
         if self.shooting_timer > 0:
             self.shooting_timer -= 1
-
         else:
             self.current_ship_image = self.ship_image
 
+    def _update_aliens(self):
+
+        self.aliens.update()
+
     def update_screen(self):
 
-        # Draw background
+        # Background
         self.screen.blit(self.background_image, (0, 0))
 
-        # Draw bullets
+        # Bullets
         for bullet in self.bullets:
             self.screen.blit(self.bullet_image, bullet)
 
-        # Draw aliens
+        # Aliens
         self.aliens.draw(self.screen)
 
-        # Draw player
+        # Player
         self.screen.blit(self.current_ship_image, self.ship)
 
-        # Update display
         pygame.display.flip()
 
-        # Limit game to 60 FPS
         self.clock.tick(60)
 
 

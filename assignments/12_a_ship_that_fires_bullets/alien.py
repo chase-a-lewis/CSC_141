@@ -1,32 +1,33 @@
+
 import pygame
-from pygame.sprite import Sprite
 
 
-class Alien(Sprite):
-    """A class to represent a single alien."""
+class Alien(pygame.sprite.Sprite):
 
     def __init__(self, ai_game):
-        """Initialize the alien and set its starting position."""
         super().__init__()
 
         self.screen = ai_game.screen
+        self.alien_speed = ai_game.alien_speed
 
         # Load alien image
         self.image = pygame.image.load(
-            'assignments/12_a_ship_that_fires_bullets/images/alien.png'
-        )
+            "assignments/12_a_ship_that_fires_bullets/images/alien.png"
+        ).convert_alpha()
 
         # Resize alien
         self.image = pygame.transform.scale(
             self.image, (100, 100)
         )
 
-        # Create alien rectangle
+        # Get alien rectangle
         self.rect = self.image.get_rect()
 
-        # Position alien on right side
+        # Starting position
         self.rect.x = 1000
-        self.rect.y = 450
+        self.rect.centery = 400
 
-        # Store exact horizontal position
-        self.x = float(self.rect.x)
+    def update(self):
+
+        # Move alien left
+        self.rect.x -= self.alien_speed
