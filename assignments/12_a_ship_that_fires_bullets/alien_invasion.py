@@ -4,6 +4,7 @@ import pygame
 from ship import Ship
 from ship_attack import ShipAttack
 from bullet import Bullet
+from alien import Alien
 from background_image import BackgroundImage
 
 
@@ -19,13 +20,13 @@ class AlienInvasion:
         # Load normal player image
         self.ship_image = Ship(self).image
         self.ship_image = pygame.transform.scale(
-            self.ship_image, (100, 100)
+            self.ship_image, (200, 175)
         )
 
         # Load attack image
         self.ship_attack_image = ShipAttack(self).image
         self.shooting_image = pygame.transform.scale(
-            self.ship_attack_image, (120, 115)
+            self.ship_attack_image, (200, 175)
         )
 
         # Set current player image
@@ -39,6 +40,9 @@ class AlienInvasion:
         self.ship.left = 50
         self.ship.centery = 400
 
+        # Movement speed
+        self.ship_speed = 5
+
         # Gravity settings
         self.gravity = 0.8
         self.vertical_velocity = 0
@@ -48,17 +52,24 @@ class AlienInvasion:
         self.on_ground = False
 
         # Ground position
-        self.ground_y = 700
+        self.ground_y = 615
 
         # Load bullet image
         self.bullet_image = Bullet(self).image
         self.bullet_image = pygame.transform.scale(
-            self.bullet_image, (40, 12)
+            self.bullet_image, (150, 150)
         )
 
         # Bullet settings
         self.bullets = []
         self.bullet_speed = 10
+
+        # Create alien group
+        self.aliens = pygame.sprite.Group()
+
+        # Create alien
+        alien = Alien(self)
+        self.aliens.add(alien)
 
         # Load background image
         self.background_image = BackgroundImage(self).image
@@ -99,6 +110,24 @@ class AlienInvasion:
                     self.fire_bullet()
 
     def update_ship(self):
+
+        # Check which keys are being held
+        keys = pygame.key.get_pressed()
+
+        # Move right
+        if keys[pygame.K_d] or keys[pygame.K_RIGHT]:
+            self.ship.x += self.ship_speed
+
+        # Move left
+        if keys[pygame.K_a] or keys[pygame.K_LEFT]:
+            self.ship.x -= self.ship_speed
+
+        # Keep player inside screen
+        if self.ship.left < 0:
+            self.ship.left = 0
+
+        if self.ship.right > 1200:
+            self.ship.right = 1200
 
         # Apply gravity
         self.vertical_velocity += self.gravity
@@ -158,6 +187,9 @@ class AlienInvasion:
         # Draw bullets
         for bullet in self.bullets:
             self.screen.blit(self.bullet_image, bullet)
+
+        # Draw aliens
+        self.aliens.draw(self.screen)
 
         # Draw player
         self.screen.blit(self.current_ship_image, self.ship)
