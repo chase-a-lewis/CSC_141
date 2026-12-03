@@ -38,10 +38,10 @@ class AlienInvasion:
         self.ship.centery = 400
 
         # Movement speed
-        self.ship_speed = 5
+        self.ship_speed = 8
 
         # Gravity
-        self.gravity = 0.8
+        self.gravity = 0.7
         self.vertical_velocity = 0
 
         # Jump settings
@@ -62,8 +62,8 @@ class AlienInvasion:
         self.bullet_speed = 10
 
         # Alien settings
-        self.alien_speed = 1.0
-        self.fleet_direction = 1
+        self.alien_speed = 3.0
+        self.fleet_direction = -1
         self.fleet_drop_speed = 40
 
         # Alien group
@@ -111,6 +111,9 @@ class AlienInvasion:
                 # Shoot
                 elif event.key == pygame.K_SPACE:
                     self.fire_bullet()
+                    if event.type == pygame.K_LEFT:
+                        self.ship_attack_image = pygame.transform.flip(self.ship_attack_image, True, False)
+                        self.ship_attack_image = pygame.transform.scale(self.ship_attack_image, (200, 175))
 
     def update_ship(self):
 
@@ -120,9 +123,16 @@ class AlienInvasion:
         if keys[pygame.K_d] or keys[pygame.K_RIGHT]:
             self.ship.x += self.ship_speed
 
+            self.ship_image = Ship(self).image
+            self.ship_image = pygame.transform.scale(self.ship_image, (200, 175))
+
         # Move left
         if keys[pygame.K_a] or keys[pygame.K_LEFT]:
             self.ship.x -= self.ship_speed
+
+            self.ship_image = Ship(self).image
+            self.ship_image = pygame.transform.flip(self.ship_image, True, False)
+            self.ship_image = pygame.transform.scale(self.ship_image, (200, 175))
 
         # Keep player inside screen
         if self.ship.left < 0:
@@ -191,10 +201,6 @@ class AlienInvasion:
                 break
 
     def _change_fleet_direction(self):
-
-        # Move entire fleet down
-        for alien in self.aliens.sprites():
-            alien.rect.y += self.fleet_drop_speed
 
         # Reverse direction
         self.fleet_direction *= -1
