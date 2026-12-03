@@ -63,6 +63,8 @@ class AlienInvasion:
 
         # Alien settings
         self.alien_speed = 1.0
+        self.fleet_direction = 1
+        self.fleet_drop_speed = 40
 
         # Alien group
         self.aliens = pygame.sprite.Group()
@@ -172,7 +174,30 @@ class AlienInvasion:
 
     def _update_aliens(self):
 
-        self.aliens.update()
+        # Check if aliens reached the edge
+        self._check_fleet_edges()
+
+        # Move aliens
+        for alien in self.aliens.sprites():
+            alien.rect.x += self.alien_speed * self.fleet_direction
+
+    def _check_fleet_edges(self):
+
+        # Check every alien
+        for alien in self.aliens.sprites():
+
+            if alien.check_edges():
+                self._change_fleet_direction()
+                break
+
+    def _change_fleet_direction(self):
+
+        # Move entire fleet down
+        for alien in self.aliens.sprites():
+            alien.rect.y += self.fleet_drop_speed
+
+        # Reverse direction
+        self.fleet_direction *= -1
 
     def update_screen(self):
 
