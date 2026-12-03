@@ -20,13 +20,13 @@ class AlienInvasion:
         # Player image
         self.ship_image = Ship(self).image
         self.ship_image = pygame.transform.scale(
-            self.ship_image, (200, 175)
+            self.ship_image, (225, 175)
         )
 
         # Attack image
         self.ship_attack_image = ShipAttack(self).image
         self.shooting_image = pygame.transform.scale(
-            self.ship_attack_image, (200, 175)
+            self.ship_attack_image, (225, 175)
         )
 
         self.current_ship_image = self.ship_image
@@ -111,9 +111,6 @@ class AlienInvasion:
                 # Shoot
                 elif event.key == pygame.K_SPACE:
                     self.fire_bullet()
-                    if event.type == pygame.K_LEFT:
-                        self.ship_attack_image = pygame.transform.flip(self.ship_attack_image, True, False)
-                        self.ship_attack_image = pygame.transform.scale(self.ship_attack_image, (200, 175))
 
     def update_ship(self):
 
@@ -124,7 +121,7 @@ class AlienInvasion:
             self.ship.x += self.ship_speed
 
             self.ship_image = Ship(self).image
-            self.ship_image = pygame.transform.scale(self.ship_image, (200, 175))
+            self.ship_image = pygame.transform.scale(self.ship_image, (225, 175))
 
         # Move left
         if keys[pygame.K_a] or keys[pygame.K_LEFT]:
@@ -132,7 +129,24 @@ class AlienInvasion:
 
             self.ship_image = Ship(self).image
             self.ship_image = pygame.transform.flip(self.ship_image, True, False)
-            self.ship_image = pygame.transform.scale(self.ship_image, (200, 175))
+            self.ship_image = pygame.transform.scale(self.ship_image, (225, 175))
+
+        if keys[pygame.K_SPACE] and keys[pygame.K_LEFT] or keys[pygame.K_a]:
+                self.ship.x -= self.ship_speed
+        
+                self.ship_attack_image = ShipAttack(self).image
+                self.ship_attack_image = pygame.transform.flip(self.ship_attack_image, True, False)
+                self.ship_attack_image = pygame.transform.scale(self.ship_attack_image, (225, 175))
+
+                self.bullet_speed = -10
+
+        if keys[pygame.K_SPACE] and keys[pygame.K_RIGHT] or keys[pygame.K_d]:
+                self.ship.x += self.ship_speed
+
+                self.ship_attack_image = ShipAttack(self).image
+                self.ship_attack_image = pygame.transform.scale(self.ship_attack_image, (225, 175))
+
+                self.bullet_speed = 10
 
         # Keep player inside screen
         if self.ship.left < 0:
@@ -181,7 +195,7 @@ class AlienInvasion:
             self.shooting_timer -= 1
         else:
             self.current_ship_image = self.ship_image
-
+            
     def _update_aliens(self):
 
         # Check if aliens reached the edge
