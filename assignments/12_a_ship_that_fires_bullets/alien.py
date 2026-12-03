@@ -11,7 +11,7 @@ class Alien(pygame.sprite.Sprite):
 
         # Load alien image
         self.image = pygame.image.load(
-            "assignment/12_a_ship_that_fires_bullets/images/alien.png"
+            "assignments/12_a_ship_that_fires_bullets/images/alien.png"
         ).convert_alpha()
 
         # Resize alien
